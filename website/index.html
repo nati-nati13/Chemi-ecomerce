@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATELIER — AI Fashion Styling</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="announce">Complimentary shipping & returns · Styled by AI, finished by you</div>
+  <div class="header-inner">
+    <div class="header-left">
+      <nav class="nav-desktop" style="display:flex;gap:1.5rem">
+        <span class="nav-link" onclick="navigate('shop')">Shop</span>
+        <span class="nav-link" onclick="navigate('shop',{category:'outfits'})">Outfits</span>
+        <span class="nav-link" onclick="navigate('stylist')">AI Stylist</span>
+        <span class="nav-link" onclick="navigate('about')">House</span>
+      </nav>
+    </div>
+
+    <span class="wordmark" onclick="navigate('home')">ATELIER</span>
+
+    <div class="header-right">
+      <!-- currency -->
+      <div style="position:relative">
+        <button class="currency-btn currency-display" onclick="openCurrencyMenu()">USD</button>
+        <div id="currency-menu" style="display:none;position:absolute;top:2rem;right:0;background:var(--card);border:1px solid var(--border);min-width:6rem;z-index:200">
+          <button onclick="setCurrency('USD')" style="display:block;width:100%;padding:.6rem 1rem;background:none;border:none;color:var(--ivory);font-family:Jost,sans-serif;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;text-align:left">USD</button>
+          <button onclick="setCurrency('EUR')" style="display:block;width:100%;padding:.6rem 1rem;background:none;border:none;color:var(--ivory);font-family:Jost,sans-serif;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;text-align:left">EUR</button>
+          <button onclick="setCurrency('GBP')" style="display:block;width:100%;padding:.6rem 1rem;background:none;border:none;color:var(--ivory);font-family:Jost,sans-serif;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;text-align:left">GBP</button>
+        </div>
+      </div>
+      <!-- search -->
+      <button class="icon-btn" onclick="navigate('search')">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <!-- wishlist -->
+      <button class="icon-btn" onclick="navigate('wishlist')" style="display:none" id="wish-icon-btn">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="navigate('wishlist')" style="display:flex" id="wish-icon-btn2">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <!-- account -->
+      <button class="icon-btn" onclick="navigate('account')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <!-- cart -->
+      <button class="icon-btn" onclick="openCartDrawer()">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-badge" id="cart-badge-main">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ── CART DRAWER ────────────────────────────────────────── -->
+<div class="drawer-overlay" id="cart-overlay" onclick="closeCartDrawer()"></div>
+<div class="drawer" id="cart-drawer">
+  <div class="drawer-head">
+    <span class="drawer-title">Your Bag · <span id="cart-badge-drawer">0</span></span>
+    <button class="drawer-close" onclick="closeCartDrawer()">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cart-drawer-body"></div>
+  <div class="drawer-foot" id="cart-drawer-foot" style="display:none">
+    <div class="subtotal-row">
+      <span class="subtotal-label">Subtotal</span>
+      <span class="subtotal-val" id="cart-subtotal">$0</span>
+    </div>
+    <p class="subtotal-note">Shipping & taxes calculated at checkout.</p>
+    <button class="checkout-link" onclick="closeCartDrawer();navigate('checkout')">Proceed to checkout</button>
+  </div>
+</div>
+
+<!-- ── AI STYLIST FAB ─────────────────────────────────────── -->
+<button class="fab" id="stylist-fab" onclick="navigate('stylist')">
+  <svg viewBox="0 0 24 24"><path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5z" stroke="var(--gold)" fill="none" stroke-width="1.5"/></svg>
+  <span class="eyebrow">Ask the Stylist</span>
+</button>
+
+<!-- ── TOAST ──────────────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGES
+══════════════════════════════════════════════════════════ -->
+
+<!-- HOME -->
+<div id="page-home" class="page">
+  <section class="hero">
+    <div class="hero-img"></div>
+    <div class="hero-vignette"></div>
+    <div class="hero-content" style="max-width:1400px;margin:0 auto">
+      <p class="eyebrow hero-tag">Autumn / Winter — The AI Atelier</p>
+      <h1 class="hero-title">
+        Dressed by intuition,<br>
+        <span class="gold">refined by intelligence.</span>
+      </h1>
+      <p class="hero-sub">A quiet-luxury wardrobe, curated for you. Tell our AI stylist the occasion — receive a complete look in seconds.</p>
+      <div class="hero-btns">
+        <button class="btn btn-gold" onclick="navigate('shop')">Explore the edit</button>
+        <button class="btn btn-outline" onclick="navigate('stylist')">✦ Style me</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cat-strip">
+    <div class="cat-strip-inner container" id="home-cats"></div>
+  </section>
+
+  <section class="section container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Just arrived</span>
+        <h2 class="section-title">New this week</h2>
+      </div>
+      <span class="section-link" onclick="navigate('shop')">View all</span>
+    </div>
+    <div class="product-grid" id="home-new-grid"></div>
+  </section>
+
+  <!-- AI Stylist Band -->
+  <section class="ai-band">
+    <div class="ai-band-inner container">
+      <div>
+        <span class="eyebrow">✦ Your private stylist</span>
+        <h2 class="section-title" style="margin-top:.75rem">Describe the moment.<br>Receive the look.</h2>
+        <p style="margin-top:1.5rem;color:var(--muted);line-height:1.7;max-width:420px">Upload a photo or tell us the occasion. The ATELIER stylist composes a complete outfit — dress, bag, shoes, the final gesture — with the reasoning behind every choice.</p>
+        <button onclick="navigate('stylist')" style="margin-top:2rem;background:none;border:none;border-bottom:1px solid var(--gold);padding-bottom:.25rem;color:var(--gold);font-family:Jost,sans-serif;font-size:.6875rem;letter-spacing:.28em;text-transform:uppercase;cursor:pointer">Open the stylist →</button>
+      </div>
+      <div class="ai-chat-preview">
+        <p class="eyebrow" style="margin-bottom:1.25rem">ATELIER Stylist</p>
+        <div class="chat-preview-messages">
+          <div class="chat-msg-user">A gallery opening Friday — quiet, not loud.</div>
+          <div class="chat-msg-ai"><span style="color:var(--gold)">Understood.</span> The Silk Column Dress in Black, the Mini Crossbody to keep it unfussy, and the Gold Signature Cuff as the single point of light. Shall I add the look to your bag?</div>
+        </div>
+        <div class="chat-input-fake">
+          <span>Add an occasion…</span>
+          <span style="margin-left:auto;color:var(--gold)">✦</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Composed for you</span>
+        <h2 class="section-title">Curated looks</h2>
+      </div>
+      <span class="section-link" onclick="navigate('stylist')">Generate yours</span>
+    </div>
+    <div class="looks-grid" id="home-looks-grid"></div>
+  </section>
+
+  <section style="max-width:720px;margin:0 auto;padding:5rem 1.25rem;text-align:center">
+    <span class="eyebrow">The house</span>
+    <p class="display" style="font-size:clamp(1.5rem,3vw,2.25rem);margin-top:1.5rem;color:var(--ivory);line-height:1.3">
+      We believe in fewer, finer things — and in technology that serves taste rather than replacing it.
+    </p>
+    <button onclick="navigate('about')" style="margin-top:2rem;background:none;border:none;border-bottom:1px solid var(--gold);color:var(--gold);font-family:Jost,sans-serif;font-size:.6875rem;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;padding-bottom:.2rem">Read our philosophy</button>
+  </section>
+</div>
+
+<!-- SHOP -->
+<div id="page-shop" class="page">
+  <div class="container">
+    <div class="shop-header">
+      <p class="eyebrow" id="shop-eyebrow">The full edit</p>
+      <h1 class="display" style="font-size:clamp(3rem,7vw,5rem);margin-top:.75rem" id="shop-title">Shop All</h1>
+    </div>
+    <div class="shop-cats" id="shop-cats"></div>
+    <div class="shop-toolbar">
+      <button class="filter-btn" onclick="toggleFilter()">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+        Filter
+      </button>
+      <div style="display:flex;align-items:center;gap:1rem">
+        <span class="count-label" id="shop-count"></span>
+        <select class="sort-select" onchange="state.shopSort=this.value;renderShop()">
+          <option value="featured">Featured</option>
+          <option value="new">Newest</option>
+          <option value="low">Price · Low</option>
+          <option value="high">Price · High</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-panel" id="filter-panel">
+      <div class="filter-groups">
+        <div>
+          <p class="filter-label">Colour</p>
+          <div class="filter-chips" id="filter-colors"></div>
+        </div>
+        <div>
+          <p class="filter-label">Occasion</p>
+          <div class="filter-chips" id="filter-occasions"></div>
+        </div>
+      </div>
+    </div>
+    <div class="product-grid" style="padding:3rem 0" id="shop-grid"></div>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL -->
+<div id="page-product" class="page">
+  <div class="container">
+    <div class="breadcrumb" id="product-breadcrumb"></div>
+  </div>
+  <div id="product-detail-area"></div>
+  <div class="container" style="padding-top:4rem;padding-bottom:4rem" id="product-related"></div>
+</div>
+
+<!-- SEARCH -->
+<div id="page-search" class="page">
+  <div class="container" style="padding-top:3rem;padding-bottom:4rem">
+    <span class="eyebrow">Find your piece</span>
+    <h1 class="display" style="font-size:clamp(3rem,6vw,5rem);margin-top:.5rem">Search</h1>
+    <div class="search-bar-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-input" class="search-input" placeholder="Search dresses, bags, brands…" autofocus>
+    </div>
+    <p class="search-ai-hint">
+      <svg viewBox="0 0 24 24"><path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5z"/></svg>
+      Semantic search — try "something for a quiet evening"
+    </p>
+    <div id="search-popular" class="popular-tags" style="margin-top:2.5rem">
+      <p class="eyebrow" style="width:100%;margin-bottom:.5rem">Popular</p>
+      <button class="popular-tag" onclick="doSearch('Silk')">Silk</button>
+      <button class="popular-tag" onclick="doSearch('Leather')">Leather</button>
+      <button class="popular-tag" onclick="doSearch('Gold')">Gold</button>
+      <button class="popular-tag" onclick="doSearch('Evening')">Evening</button>
+      <button class="popular-tag" onclick="doSearch('Camel')">Camel</button>
+    </div>
+    <div id="search-results"></div>
+  </div>
+</div>
+
+<!-- AI STYLIST -->
+<div id="page-stylist" class="page">
+  <div class="stylist-wrap">
+    <div class="stylist-head">
+      <div class="stylist-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5z"/></svg>
+      </div>
+      <div>
+        <h1 style="font-family:Raleway,sans-serif;font-weight:200;font-size:1.5rem">AI Stylist</h1>
+        <p class="stylist-sub">Composing looks from the ATELIER edit</p>
+      </div>
+    </div>
+    <div class="stylist-messages" id="chat-messages"></div>
+    <div class="thinking" id="chat-thinking" style="display:none">
+      <svg viewBox="0 0 24 24"><path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5z"/></svg>
+      Composing your look…
+    </div>
+    <div class="suggestions" id="chat-suggestions">
+      <button class="suggestion" onclick="sendChat('A gallery opening on Friday — quiet, not loud')">A gallery opening on Friday — quiet, not loud</button>
+      <button class="suggestion" onclick="sendChat('Workwear that does not try too hard')">Workwear that doesn't try too hard</button>
+      <button class="suggestion" onclick="sendChat('Weekend in the city, considered but easy')">Weekend in the city, considered but easy</button>
+      <button class="suggestion" onclick="sendChat('Something for an evening event')">Something for an evening event</button>
+    </div>
+    <div class="chat-composer">
+      <input id="chat-input" placeholder="Describe the occasion…">
+      <button class="send-btn" onclick="sendChat()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- WISHLIST -->
+<div id="page-wishlist" class="page">
+  <div class="container" style="padding-top:3rem;padding-bottom:4rem">
+    <span class="eyebrow">Saved for later</span>
+    <h1 class="display" style="font-size:clamp(3rem,6vw,5rem);margin-top:.5rem">Wishlist</h1>
+    <div class="tabs" style="margin-top:2.5rem">
+      <span class="tab active" data-wish-tab="products" id="wish-tab-products" onclick="switchWishTab('products')">Products (0)</span>
+      <span class="tab" data-wish-tab="looks" id="wish-tab-looks" onclick="switchWishTab('looks')">Outfits (0)</span>
+    </div>
+    <div class="tab-panel active" data-wish-panel="products" id="wish-products"></div>
+    <div class="tab-panel" data-wish-panel="looks" id="wish-looks"></div>
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div id="page-cart" class="page">
+  <div class="container" style="padding-top:3rem;padding-bottom:4rem">
+    <span class="eyebrow">Review</span>
+    <h1 class="display" style="font-size:clamp(3rem,6vw,5rem);margin-top:.5rem">Your Bag</h1>
+    <div style="margin-top:3rem" id="cart-page-content"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="page-checkout" class="page">
+  <div class="container" style="padding-top:3rem;padding-bottom:4rem">
+    <h1 class="display" style="font-size:clamp(2.5rem,5vw,4rem)">Checkout</h1>
+    <div id="checkout-content">
+      <div class="checkout-grid" style="margin-top:2.5rem">
+        <!-- Form -->
+        <div>
+          <div class="checkout-section">
+            <div class="checkout-section-head">
+              <span class="checkout-n">01</span>
+              <h2>Contact</h2>
+            </div>
+            <p style="font-size:.875rem;color:var(--muted);margin-bottom:1.25rem">Checkout as guest, or <span onclick="navigate('login')" style="color:var(--gold);cursor:pointer">sign in</span> for faster checkout.</p>
+            <div class="field"><label>Email</label><input type="email" name="email" placeholder="you@example.com"></div>
+          </div>
+
+          <div class="checkout-section">
+            <div class="checkout-section-head">
+              <span class="checkout-n">02</span>
+              <h2>Shipping address</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>First name</label><input type="text"></div>
+              <div class="field"><label>Last name</label><input type="text"></div>
+              <div class="field form-full"><label>Address</label><input type="text"></div>
+              <div class="field"><label>City</label><input type="text"></div>
+              <div class="field"><label>Postal code</label><input type="text"></div>
+              <div class="field">
+                <label>Region</label>
+                <select onchange="regionChanged(this.value)">
+                  <option value="US">United States (USD)</option>
+                  <option value="EU">European Union (EUR · VAT)</option>
+                  <option value="UK">United Kingdom (GBP)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-section">
+            <div class="checkout-section-head">
+              <span class="checkout-n">03</span>
+              <h2>Payment</h2>
+            </div>
+            <div class="stripe-note">
+              <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Secured payment — enter any card details to place a demo order.
+            </div>
+            <div class="form-grid">
+              <div class="field form-full"><label>Card number</label><input type="text" placeholder="4242 4242 4242 4242"></div>
+              <div class="field"><label>Expiry</label><input type="text" placeholder="MM / YY"></div>
+              <div class="field"><label>CVC</label><input type="text" placeholder="123"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div>
+          <div class="order-summary">
+            <p class="sum-title">Order · <span id="checkout-currency-display">USD</span></p>
+            <div style="margin-top:1.5rem;max-height:16rem;overflow-y:auto" id="checkout-items"></div>
+            <div class="discount-row" style="margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1.25rem">
+              <input class="discount-input" id="discount-code-input" placeholder="Discount code">
+              <button class="apply-btn" onclick="applyDiscount()">Apply</button>
+            </div>
+            <p class="discount-ok" id="discount-ok"></p>
+            <p class="discount-hint">Try ATELIER10 or VIP20</p>
+            <div id="checkout-summary-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="page-success" class="page">
+  <div class="success-wrap">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <span class="eyebrow">Order confirmed</span>
+    <h1 class="display" style="font-size:clamp(3rem,6vw,5rem)">Thank you</h1>
+    <p style="max-width:420px;color:var(--muted);line-height:1.7;text-align:center">Your order is being prepared with care. A confirmation is on its way to your inbox — complete with styling notes from your AI stylist.</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem">
+      <button class="btn btn-gold" onclick="navigate('account')">View order</button>
+      <button class="btn btn-outline" onclick="navigate('stylist')">✦ Style the next look</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT -->
+<div id="page-account" class="page">
+  <div class="container" style="padding-top:3rem;padding-bottom:4rem">
+    <div style="border-bottom:1px solid var(--border);padding-bottom:2rem;margin-bottom:2.5rem">
+      <span class="eyebrow">Your account</span>
+      <h1 class="display" style="font-size:clamp(3rem,5vw,4rem);margin-top:.5rem">Olivia Bennett</h1>
+      <p style="font-size:.875rem;color:var(--muted);margin-top:.5rem">Member since 2024 · <span onclick="navigate('login')" style="color:var(--gold);cursor:pointer">Sign out</span></p>
+    </div>
+    <div class="account-grid">
+      <nav class="account-nav">
+        <span class="account-nav-link active" onclick="showAccountTab('overview',this)">Overview</span>
+        <span class="account-nav-link" onclick="showAccountTab('orders',this)">Orders</span>
+        <span class="account-nav-link" onclick="navigate('wishlist')">Wishlist</span>
+        <span class="account-nav-link" onclick="showAccountTab('style',this)">Style profile</span>
+        <span class="account-nav-link" onclick="showAccountTab('settings',this)">Settings</span>
+      </nav>
+      <div id="account-content">
+        <!-- Overview -->
+        <div class="stat-grid">
+          <div class="stat-cell">
+            <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+            <p class="stat-val">4</p><p class="stat-lbl">Orders</p>
+          </div>
+          <div class="stat-cell">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <p class="stat-val">—</p><p class="stat-lbl">Wishlist</p>
+          </div>
+          <div class="stat-cell">
+            <svg viewBox="0 0 24 24"><path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5z"/></svg>
+            <p class="stat-val">—</p><p class="stat-lbl">Saved looks</p>
+          </div>
+        </div>
+        <div style="border:1px solid var(--gold);background:rgba(22,19,15,.5);padding:1.75rem;margin-top:2rem">
+          <span class="eyebrow">✦ Your style, per the AI</span>
+          <p style="font-family:Raleway,sans-serif;font-weight:200;font-size:1.5rem;margin-top:1rem;line-height:1.3">"Quiet, tonal, and tailored — you gravitate to bone, camel, and black, with a single gold accent."</p>
+          <button onclick="showAccountTab('style',null)" style="margin-top:1.25rem;background:none;border:none;border-bottom:1px solid var(--gold);color:var(--gold);font-family:Jost,sans-serif;font-size:.6875rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;padding-bottom:.2rem">Refine your style profile →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="page-login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-panel">
+      <span class="wordmark" onclick="navigate('home')">ATELIER</span>
+      <p class="auth-panel-quote">A wardrobe of intention — composed with intelligence, finished by you.</p>
+      <span class="eyebrow" style="color:var(--muted)">Quiet Luxury · Styled by AI</span>
+    </div>
+    <div class="auth-form-wrap">
+      <div class="auth-form-inner">
+        <span class="auth-wordmark" onclick="navigate('home')">ATELIER</span>
+        <span class="eyebrow">Welcome back</span>
+        <h1 class="display" style="font-size:2.5rem;margin-top:.5rem">Sign in</h1>
+        <p style="font-size:.875rem;color:var(--muted);margin-top:.5rem">Continue to your edit and saved looks.</p>
+        <button class="google-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#E8DFD0" d="M21.35 11.1H12v2.92h5.35c-.23 1.5-1.7 4.4-5.35 4.4-3.22 0-5.85-2.66-5.85-5.94S8.78 6.54 12 6.54c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.73 3.96 14.6 3 12 3 6.98 3 2.9 7.03 2.9 12s4.08 9 9.1 9c5.25 0 8.73-3.69 8.73-8.89 0-.6-.06-1.06-.16-1.51z"/></svg>
+          Sign in with Google
+        </button>
+        <div class="or-divider"><span>or</span></div>
+        <form class="auth-form" onsubmit="event.preventDefault();toast('Signed in successfully');navigate('account')">
+          <div class="field"><label>Email</label><input type="email" placeholder="you@example.com" required></div>
+          <div class="field" style="margin-top:1rem">
+            <div style="display:flex;justify-content:space-between;margin-bottom:.5rem">
+              <label style="font-size:.6875rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)">Password</label>
+              <span style="font-size:.75rem;color:var(--muted);cursor:pointer">Forgot?</span>
+            </div>
+            <input type="password" placeholder="••••••••" required style="background:none;border:none;border-bottom:1px solid var(--border);color:var(--ivory);font-family:Jost,sans-serif;font-size:.9rem;padding:.6rem 0;outline:none;width:100%;transition:border-color .2s">
+          </div>
+          <button class="btn btn-gold" style="width:100%;margin-top:1.5rem;padding:1.1rem">Sign in</button>
+        </form>
+        <p class="auth-switch">New to ATELIER? <a onclick="navigate('register')">Create an account</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-panel">
+      <span class="wordmark" onclick="navigate('home')">ATELIER</span>
+      <p class="auth-panel-quote">Join the house. A wardrobe of intention awaits.</p>
+      <span class="eyebrow" style="color:var(--muted)">Quiet Luxury · Styled by AI</span>
+    </div>
+    <div class="auth-form-wrap">
+      <div class="auth-form-inner">
+        <span class="auth-wordmark" onclick="navigate('home')">ATELIER</span>
+        <span class="eyebrow">Join the house</span>
+        <h1 class="display" style="font-size:2.5rem;margin-top:.5rem">Create account</h1>
+        <p style="font-size:.875rem;color:var(--muted);margin-top:.5rem">Unlock personalised AI styling and saved looks.</p>
+        <button class="google-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#E8DFD0" d="M21.35 11.1H12v2.92h5.35c-.23 1.5-1.7 4.4-5.35 4.4-3.22 0-5.85-2.66-5.85-5.94S8.78 6.54 12 6.54c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.73 3.96 14.6 3 12 3 6.98 3 2.9 7.03 2.9 12s4.08 9 9.1 9c5.25 0 8.73-3.69 8.73-8.89 0-.6-.06-1.06-.16-1.51z"/></svg>
+          Continue with Google
+        </button>
+        <div class="or-divider"><span>or</span></div>
+        <form class="auth-form" onsubmit="event.preventDefault();toast('Account created — welcome!');navigate('account')">
+          <div class="form-grid">
+            <div class="field"><label>First name</label><input type="text" placeholder="Olivia" required></div>
+            <div class="field"><label>Last name</label><input type="text" placeholder="Bennett" required></div>
+          </div>
+          <div class="field" style="margin-top:1rem"><label>Email</label><input type="email" placeholder="you@example.com" required></div>
+          <div class="field" style="margin-top:1rem"><label>Password</label><input type="password" placeholder="Min 8 characters" minlength="8" required></div>
+          <label style="display:flex;gap:.75rem;align-items:flex-start;font-size:.75rem;color:var(--muted);margin-top:1.25rem">
+            <input type="checkbox" required style="margin-top:2px;accent-color:var(--gold)">
+            <span>I agree to the <span style="color:var(--gold)">privacy policy</span> and terms.</span>
+          </label>
+          <button class="btn btn-gold" style="width:100%;margin-top:1.5rem;padding:1.1rem">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a onclick="navigate('login')">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="page-about" class="page">
+  <div class="about-hero">
+    <div style="text-align:center">
+      <span class="eyebrow">Est. 2024</span>
+      <h1 class="display" style="font-size:clamp(3rem,7vw,6rem);margin-top:1.25rem">The House of ATELIER</h1>
+      <p style="margin-top:1.5rem;font-size:1.1rem;color:rgba(232,223,208,.75);max-width:500px">Fewer, finer things — chosen with intelligence, worn with intention.</p>
+    </div>
+  </div>
+  <div class="container" style="padding:5rem 0 4rem">
+    <div style="max-width:760px">
+      <div class="story-para">
+        <span class="eyebrow">01</span>
+        <div>
+          <h2 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2rem">Quiet over loud</h2>
+          <p style="margin-top:1rem;color:var(--muted);line-height:1.7">We believe luxury whispers. No logos shouting, no trend-chasing — only considered pieces in tonal palettes, cut to last beyond a season.</p>
+        </div>
+      </div>
+      <div class="story-para">
+        <span class="eyebrow">02</span>
+        <div>
+          <h2 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2rem">Intelligence in service of taste</h2>
+          <p style="margin-top:1rem;color:var(--muted);line-height:1.7">Our AI stylist doesn't replace your eye — it sharpens it. Describe a moment and receive a complete look, with the reasoning behind every choice.</p>
+        </div>
+      </div>
+      <div class="story-para">
+        <span class="eyebrow">03</span>
+        <div>
+          <h2 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2rem">Considered, not disposable</h2>
+          <p style="margin-top:1rem;color:var(--muted);line-height:1.7">Every piece in the edit is selected to earn its place for years. We'd rather you bought one perfect thing than ten forgettable ones.</p>
+        </div>
+      </div>
+    </div>
+    <button onclick="navigate('stylist')" class="btn btn-gold">Open the Stylist</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="page">
+  <div class="admin-wrap">
+    <aside class="admin-sidebar">
+      <div class="admin-logo">
+        <span class="wordmark" style="font-size:1.25rem" onclick="navigate('home')">ATELIER</span>
+        <p class="eyebrow" style="font-size:.55rem;margin-top:.25rem;color:var(--muted)">Admin</p>
+      </div>
+      <nav class="admin-nav">
+        <span class="admin-nav-link active" onclick="showAdminTab('dashboard',this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard
+        </span>
+        <span class="admin-nav-link" onclick="showAdminTab('products',this)">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg>Products
+        </span>
+        <span class="admin-nav-link" onclick="showAdminTab('orders',this)">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg>Orders
+        </span>
+        <span class="admin-nav-link" onclick="showAdminTab('inventory',this)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Inventory
+        </span>
+      </nav>
+      <div style="padding:1.25rem;border-top:1px solid var(--border)">
+        <p style="font-size:.875rem;color:var(--ivory)">Olivia Bennett</p>
+        <p style="font-size:.75rem;color:var(--muted)">Administrator</p>
+      </div>
+    </aside>
+    <main class="admin-main" id="admin-content"><!-- filled by JS --></main>
+  </div>
+</div>
+
+<!-- ── FOOTER (shared) ─────────────────────────────────────── -->
+<footer class="site-footer" id="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="wordmark" onclick="navigate('home')">ATELIER</span>
+        <p class="footer-desc">AI-assisted styling for a considered wardrobe. Curated edits, personalised looks, and your own stylist — always on.</p>
+        <div class="footer-email">
+          <input type="email" placeholder="Email for the newsletter">
+          <button>Join</button>
+        </div>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Shop</p>
+        <ul>
+          <li><a onclick="navigate('shop',{category:'dresses'})">Dresses</a></li>
+          <li><a onclick="navigate('shop',{category:'bags'})">Bags</a></li>
+          <li><a onclick="navigate('shop',{category:'shoes'})">Shoes</a></li>
+          <li><a onclick="navigate('shop',{category:'accessories'})">Accessories</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">House</p>
+        <ul>
+          <li><a onclick="navigate('about')">About ATELIER</a></li>
+          <li><a onclick="navigate('stylist')">The AI Stylist</a></li>
+          <li><a>Shipping</a></li>
+          <li><a>Returns</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Account</p>
+        <ul>
+          <li><a onclick="navigate('login')">Sign in</a></li>
+          <li><a onclick="navigate('register')">Create account</a></li>
+          <li><a onclick="navigate('wishlist')">Wishlist</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 ATELIER. All rights reserved.</p>
+      <p class="tracked" style="font-size:.6rem">Quiet Luxury · Styled by AI</p>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+// ── Account tabs ──
+function showAccountTab(tab, el) {
+  if (el) { document.querySelectorAll('.account-nav-link').forEach(l=>l.classList.remove('active')); el.classList.add('active'); }
+  const content = document.getElementById('account-content');
+  const tabs = {
+    overview: `
+      <div class="stat-grid">
+        <div class="stat-cell"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg><p class="stat-val">4</p><p class="stat-lbl">Orders</p></div>
+        <div class="stat-cell"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><p class="stat-val">—</p><p class="stat-lbl">Wishlist</p></div>
+        <div class="stat-cell"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.5"><path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5z"/></svg><p class="stat-val">—</p><p class="stat-lbl">Saved looks</p></div>
+      </div>
+      <div style="border:1px solid rgba(158,138,114,.3);background:rgba(22,19,15,.5);padding:1.75rem;margin-top:2rem">
+        <span class="eyebrow">✦ Your style, per the AI</span>
+        <p style="font-family:Raleway,sans-serif;font-weight:200;font-size:1.5rem;margin-top:1rem;line-height:1.3">"Quiet, tonal, and tailored — you gravitate to bone, camel, and black, with a single gold accent."</p>
+      </div>`,
+    orders: `
+      <h2 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2rem;margin-bottom:1.5rem">Order history</h2>
+      ${[{id:'ATL-20418',date:'12 May 2026',status:'In transit',total:1770},{id:'ATL-19330',date:'28 Mar 2026',status:'Delivered',total:1850},{id:'ATL-18877',date:'09 Feb 2026',status:'Delivered',total:2940}].map(o=>`
+      <div style="border:1px solid var(--border);background:rgba(22,19,15,.4);padding:1.5rem;margin-bottom:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;border-bottom:1px solid var(--border);padding-bottom:1rem;margin-bottom:1rem">
+          <div style="display:flex;gap:2rem;flex-wrap:wrap">
+            <div><p class="eyebrow" style="color:var(--muted)">Order</p><p style="font-size:.875rem">#${o.id}</p></div>
+            <div><p class="eyebrow" style="color:var(--muted)">Placed</p><p style="font-size:.875rem">${o.date}</p></div>
+            <div><p class="eyebrow" style="color:var(--muted)">Total</p><p style="font-size:.875rem">$${o.total.toLocaleString()}</p></div>
+          </div>
+          <span class="eyebrow" style="color:${o.status==='In transit'?'var(--gold)':'var(--muted)'}">${o.status}</span>
+        </div>
+      </div>`).join('')}`,
+    style: `
+      <h2 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2rem;margin-bottom:.75rem">Style profile</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:2.5rem;max-width:480px">These preferences personalise your recommendations, AI looks, and the home edit.</p>
+      ${[{label:'Aesthetic',opts:['Quiet Luxury','Minimalist','Editorial','Romantic']},{label:'Palette',opts:['Bone','Camel','Black','Sienna','Ivory','Gold']},{label:'Occasion',opts:['Work','Evening','Weekend','Travel']}].map(g=>`
+      <div style="margin-bottom:2rem">
+        <p class="eyebrow" style="color:var(--muted);margin-bottom:.75rem">${g.label}</p>
+        <div class="filter-chips">${g.opts.map(o=>`<button class="chip" onclick="this.classList.toggle('active')">${o}</button>`).join('')}</div>
+      </div>`).join('')}
+      <button class="btn btn-gold" style="margin-top:1rem" onclick="toast('Style profile saved')">Save preferences</button>`,
+    settings: `
+      <h2 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2rem;margin-bottom:2rem">Settings</h2>
+      <div style="max-width:480px">
+        <p class="eyebrow" style="color:var(--muted);margin-bottom:1rem">Profile</p>
+        <div class="field" style="margin-bottom:1rem"><label>Full name</label><input type="text" value="Olivia Bennett"></div>
+        <div class="field" style="margin-bottom:2rem"><label>Email</label><input type="email" value="olivia@example.com"></div>
+        <p class="eyebrow" style="color:var(--muted);margin-bottom:1rem">Currency</p>
+        <div style="display:flex;gap:.5rem;margin-bottom:2rem">
+          <button class="chip active" onclick="setCurrency('USD');document.querySelectorAll('.currency-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active')" class="currency-chip">USD</button>
+          <button class="chip" onclick="setCurrency('EUR');document.querySelectorAll('.currency-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active')">EUR</button>
+          <button class="chip" onclick="setCurrency('GBP');document.querySelectorAll('.currency-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active')">GBP</button>
+        </div>
+        <button class="btn btn-gold" onclick="toast('Settings saved')">Save changes</button>
+      </div>`
+  };
+  content.innerHTML = tabs[tab] || tabs.overview;
+}
+
+// ── Admin tabs ──
+function showAdminTab(tab, el) {
+  if (el) { document.querySelectorAll('.admin-nav-link').forEach(l=>l.classList.remove('active')); el.classList.add('active'); }
+  const content = document.getElementById('admin-content');
+  if (tab==='dashboard') {
+    const lowStock = (window.PRODUCTS||[]).filter(p=>p.stock<=p.threshold);
+    content.innerHTML = `
+      <div>
+        <span class="eyebrow">Overview</span>
+        <h1 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2.5rem;margin-top:.5rem">Dashboard</h1>
+        <div class="kpi-grid">
+          <div class="kpi-cell"><div class="kpi-top"><svg class="gold" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="kpi-delta gold">+12.4%</span></div><p class="kpi-val">$84,210</p><p class="kpi-lbl">Revenue (30d)</p></div>
+          <div class="kpi-cell"><div class="kpi-top"><svg class="gold" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/></svg><span class="kpi-delta gold">+6.1%</span></div><p class="kpi-val">318</p><p class="kpi-lbl">Orders</p></div>
+          <div class="kpi-cell"><div class="kpi-top"><svg class="gold" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg><span class="kpi-delta gold">+3.8%</span></div><p class="kpi-val">$1,264</p><p class="kpi-lbl">Avg. order</p></div>
+          <div class="kpi-cell"><div class="kpi-top"><svg class="err" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="kpi-delta err">Reorder</span></div><p class="kpi-val">${lowStock.length}</p><p class="kpi-lbl">Low stock</p></div>
+        </div>
+        <div style="margin-top:2rem;border:1px solid var(--border);background:rgba(22,19,15,.4);padding:1.5rem">
+          <p class="eyebrow" style="color:var(--muted);margin-bottom:1rem">Recent orders</p>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th style="text-align:right">Total</th></tr></thead>
+            <tbody>
+              <tr><td>#ATL-20418</td><td style="color:var(--muted)">Olivia Bennett</td><td><span class="eyebrow" style="color:var(--gold)">Paid</span></td><td style="text-align:right">$1,770</td></tr>
+              <tr><td>#ATL-20417</td><td style="color:var(--muted)">Mara Lindqvist</td><td><span class="eyebrow" style="color:var(--gold)">Fulfilled</span></td><td style="text-align:right">$980</td></tr>
+              <tr><td>#ATL-20416</td><td style="color:var(--muted)">Inès Caron</td><td><span class="eyebrow" style="color:var(--gold)">Paid</span></td><td style="text-align:right">$2,400</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>`;
+  } else if (tab==='products') {
+    content.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem">
+        <div><span class="eyebrow">Catalogue</span><h1 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2.5rem;margin-top:.25rem">Products</h1></div>
+        <button class="btn btn-gold" onclick="toast('New product form — connect backend in Phase 2')">+ New product</button>
+      </div>
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead>
+        <tbody>${(window.PRODUCTS||[]).map(p=>{
+          const low=p.stock<=p.threshold;
+          return `<tr onclick="navigate('product',{product:'${p.id}'})" style="cursor:pointer">
+            <td><div style="display:flex;align-items:center;gap:.75rem"><div style="width:2.5rem;aspect-ratio:3/4;background:linear-gradient(150deg,${p.tone[0]},${p.tone[1]});font-family:Raleway;font-size:1.5rem;display:flex;align-items:center;justify-content:center;color:rgba(158,138,114,.3)">${p.brand[0]}</div><div><p>${p.title}</p><p style="font-size:.75rem;color:var(--muted)">${p.brand}</p></div></div></td>
+            <td style="color:var(--muted);text-transform:capitalize">${p.category}</td>
+            <td>$${p.price.toLocaleString()}</td>
+            <td style="color:${low?'var(--error)':'var(--ivory)'}">${p.stock}</td>
+            <td><span class="eyebrow" style="color:${p.stock===0?'var(--error)':low?'var(--error)':'var(--gold)'}">${p.stock===0?'Sold out':low?'Low':'Live'}</span></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`;
+  } else if (tab==='orders') {
+    content.innerHTML = `
+      <div><span class="eyebrow">Fulfilment</span><h1 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2.5rem;margin-top:.25rem;margin-bottom:1.5rem">Orders</h1></div>
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th style="text-align:right">Total</th></tr></thead>
+        <tbody>
+          <tr><td>#ATL-20418</td><td style="color:var(--muted)">Olivia Bennett</td><td><span class="eyebrow" style="color:var(--gold)">Paid</span></td><td style="text-align:right">$1,770</td></tr>
+          <tr><td>#ATL-20417</td><td style="color:var(--muted)">Mara Lindqvist</td><td><span class="eyebrow" style="color:var(--gold)">Fulfilled</span></td><td style="text-align:right">$980</td></tr>
+          <tr><td>#ATL-20416</td><td style="color:var(--muted)">Inès Caron</td><td><span class="eyebrow" style="color:var(--gold)">Paid</span></td><td style="text-align:right">$2,400</td></tr>
+          <tr><td>#ATL-20415</td><td style="color:var(--muted)">Sofia Greco</td><td><span class="eyebrow" style="color:var(--muted)">Delivered</span></td><td style="text-align:right">$540</td></tr>
+        </tbody>
+      </table></div>`;
+  } else if (tab==='inventory') {
+    content.innerHTML = `
+      <div><span class="eyebrow">Stock control</span><h1 style="font-family:Raleway,sans-serif;font-weight:200;font-size:2.5rem;margin-top:.25rem;margin-bottom:1.5rem">Inventory</h1></div>
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Product</th><th>Threshold</th><th>Stock</th><th>Status</th></tr></thead>
+        <tbody>${(window.PRODUCTS||[]).map(p=>{
+          const low=p.stock<=p.threshold;
+          return `<tr><td><p>${p.title}</p><p style="font-size:.75rem;color:var(--muted)">${p.brand}</p></td><td style="color:var(--muted)">${p.threshold}</td><td style="color:${low?'var(--error)':'var(--ivory)'}">${p.stock}</td><td><span class="eyebrow" style="color:${p.stock===0?'var(--error)':low?'var(--error)':'var(--gold)'}">${p.stock===0?'Out of stock':low?'Reorder':'Healthy'}</span></td></tr>`;
+        }).join('')}</tbody>
+      </table></div>
+      <button class="btn btn-gold" style="margin-top:1.5rem" onclick="toast('Inventory saved')">Save inventory</button>`;
+  }
+}
+
+// expose PRODUCTS to admin tabs
+window.PRODUCTS = typeof PRODUCTS !== 'undefined' ? PRODUCTS : [];
+
+// extend navigate for admin
+const _nav = navigate;
+navigate = function(page, opts={}) {
+  _nav(page, opts);
+  // hide footer on auth/admin/stylist pages
+  const noFooter = ['login','register','admin','stylist'];
+  document.getElementById('site-footer').style.display = noFooter.includes(page) ? 'none' : 'block';
+  // render admin on navigate
+  if (page==='admin') { window.PRODUCTS=PRODUCTS; showAdminTab('dashboard', null); }
+  // render checkout items
+  if (page==='checkout') {
+    const lines = state.cart.map(l=>({line:l,product:PRODUCTS.find(x=>x.id===l.productId)})).filter(x=>x.product);
+    const el = document.getElementById('checkout-items');
+    if (el) el.innerHTML = lines.map(({line,product:p})=>`
+      <div style="display:flex;gap:.75rem;margin-bottom:.75rem">
+        <img src="${p.image}" style="width:3.5rem;aspect-ratio:3/4;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'" alt="${p.title}">
+        <div style="flex:1;font-size:.875rem"><p style="color:var(--ivory)">${p.title}</p><p style="font-size:.75rem;color:var(--muted)">Size ${line.size} · Qty ${line.qty}</p></div>
+        <span style="font-size:.875rem;color:var(--muted)">${price(p.price*line.qty)}</span>
+      </div>`).join('');
+    updateCheckoutSummary();
+  }
+};
+</script>
+</body>
+</html>
